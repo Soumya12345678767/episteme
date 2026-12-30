@@ -88,6 +88,7 @@ internal fun AiFeature.displayName(context: Context): String {
         AiFeature.DEFINE -> context.getString(R.string.ai_settings_smart_dictionary)
         AiFeature.SUMMARIZE -> context.getString(R.string.ai_settings_summaries)
         AiFeature.RECAP -> context.getString(R.string.ai_settings_recaps)
+        AiFeature.CHAT -> context.getString(R.string.ai_settings_chat)
     }
 }
 

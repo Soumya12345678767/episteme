@@ -185,6 +185,7 @@ internal class IosReaderAiSettingsStore(
             defineModel = defaults.stringForKey(KEY_MODEL_DEFINE).orEmpty(),
             summarizeModel = defaults.stringForKey(KEY_MODEL_SUMMARIZE).orEmpty(),
             recapModel = defaults.stringForKey(KEY_MODEL_RECAP).orEmpty(),
+            chatModel = defaults.stringForKey(KEY_MODEL_CHAT).orEmpty(),
             ttsModel = defaults.stringForKey(KEY_TTS_MODEL).orEmpty(),
             hideReaderAiFeatures = defaults.boolForKey(KEY_HIDE_READER_AI),
             ttsSpeakerId = defaults.stringForKey(KEY_TTS_SPEAKER).orEmpty(),
@@ -216,6 +217,7 @@ internal class IosReaderAiSettingsStore(
         defaults.setObject(sanitized.defineModel, forKey = KEY_MODEL_DEFINE)
         defaults.setObject(sanitized.summarizeModel, forKey = KEY_MODEL_SUMMARIZE)
         defaults.setObject(sanitized.recapModel, forKey = KEY_MODEL_RECAP)
+        defaults.setObject(sanitized.chatModel, forKey = KEY_MODEL_CHAT)
         defaults.setObject(sanitized.ttsModel, forKey = KEY_TTS_MODEL)
         defaults.setBool(sanitized.hideReaderAiFeatures, forKey = KEY_HIDE_READER_AI)
         defaults.setObject(sanitized.ttsSpeakerId, forKey = KEY_TTS_SPEAKER)
@@ -318,6 +320,7 @@ internal class IosReaderAiSettingsStore(
         const val KEY_MODEL_DEFINE = "reader.ai.model_define.v1"
         const val KEY_MODEL_SUMMARIZE = "reader.ai.model_summarize.v1"
         const val KEY_MODEL_RECAP = "reader.ai.model_recap.v1"
+        const val KEY_MODEL_CHAT = "reader.ai.model_chat.v1"
         const val KEY_TTS_MODEL = "reader.ai.tts_model.v1"
         const val KEY_TTS_SPEAKER = "reader.ai.tts_speaker.v1"
         const val KEY_HIDE_READER_AI = "reader.ai.hide_features.v1"
@@ -754,6 +757,9 @@ internal class IosReaderAiAdapter(
                 })
                 put("current_text", JsonPrimitive(text))
             }
+            // Page chat is BYOK-only on every platform, so it never reaches
+            // the worker; the branch keeps this `when` exhaustive.
+            ReaderAiFeature.CHAT -> buildJsonObject { put("text", JsonPrimitive(text)) }
         }.toString()
         val response = runCatching {
             IosReaderAiHttpClient.post(
@@ -761,6 +767,7 @@ internal class IosReaderAiAdapter(
                     ReaderAiFeature.DEFINE -> "/define"
                     ReaderAiFeature.SUMMARIZE -> "/summarize"
                     ReaderAiFeature.RECAP -> "/recap"
+                    ReaderAiFeature.CHAT -> "/chat"
                 },
                 body = body,
                 headers = token?.let { mapOf("Authorization" to "Bearer $it") }.orEmpty(),

@@ -65,6 +65,7 @@ internal const val PREF_AI_MODEL_ALL = "model_all"
 internal const val PREF_AI_MODEL_DEFINE = "model_define"
 internal const val PREF_AI_MODEL_SUMMARIZE = "model_summarize"
 internal const val PREF_AI_MODEL_RECAP = "model_recap"
+internal const val PREF_AI_MODEL_CHAT = "model_chat"
 internal const val PREF_AI_TTS_MODEL = "tts_model"
 internal const val PREF_AI_MODEL_EMPTY_MIGRATION_DONE = "model_empty_migration_done"
 internal const val PREF_AI_CUSTOM_PROVIDERS = "custom_providers_v2"
@@ -172,6 +173,7 @@ fun loadAiByokSettings(context: Context): AiByokSettings {
         defineModel = prefs.getString(PREF_AI_MODEL_DEFINE, "") ?: "",
         summarizeModel = prefs.getString(PREF_AI_MODEL_SUMMARIZE, "") ?: "",
         recapModel = prefs.getString(PREF_AI_MODEL_RECAP, "") ?: "",
+        chatModel = prefs.getString(PREF_AI_MODEL_CHAT, "") ?: "",
         // Migrate the legacy Live TTS selection to the proper (non-Live)
         // preview TTS model; the Live WebSocket path no longer exists in-app.
         ttsModel = prefs.getString(PREF_AI_TTS_MODEL, "")?.takeIf { it.isNotBlank() }?.let { stored ->
@@ -209,6 +211,7 @@ fun saveAiByokSettings(context: Context, settings: AiByokSettings) {
         putString(PREF_AI_MODEL_DEFINE, settings.defineModel)
         putString(PREF_AI_MODEL_SUMMARIZE, settings.summarizeModel)
         putString(PREF_AI_MODEL_RECAP, settings.recapModel)
+        putString(PREF_AI_MODEL_CHAT, settings.chatModel)
         putString(PREF_AI_TTS_MODEL, settings.ttsModel)
         // Provider definitions carry their key, so the whole blob goes through
         // the same Keystore encryption as the built-in keys.

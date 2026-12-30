@@ -115,6 +115,8 @@ data class SharedAiSettingsStrings(
     val summariesDescription: String,
     val recaps: String,
     val recapsDescription: String,
+    val chat: String = "AI chat",
+    val chatDescription: String = "Ask questions about the page you are reading (PDF)",
     val cloudTts: String,
     val cloudTtsDescription: String,
     val modelLabel: String,
@@ -575,6 +577,14 @@ fun SharedAiSettingsScreen(
                     strings = strings,
                     onOpen = { modelSlot = SharedModelSlot.RECAP },
                 )
+                SharedAiModelSelector(
+                    strings.chat,
+                    strings.chatDescription,
+                    selectedModelLabel(currentSettings.chatModel),
+                    hasSelection = currentSettings.chatModel.isNotBlank(),
+                    strings = strings,
+                    onOpen = { modelSlot = SharedModelSlot.CHAT },
+                )
             }
 
             // ---- Cloud TTS (Gemini + Fish only) ----------------------------
@@ -986,6 +996,7 @@ fun SharedAiSettingsScreen(
             SharedModelSlot.DEFINE -> currentSettings.defineModel
             SharedModelSlot.SUMMARIZE -> currentSettings.summarizeModel
             SharedModelSlot.RECAP -> currentSettings.recapModel
+            SharedModelSlot.CHAT -> currentSettings.chatModel
         }
         SharedAiModelPickerDialog(
             title = when (slot) {
@@ -993,6 +1004,7 @@ fun SharedAiSettingsScreen(
                 SharedModelSlot.DEFINE -> strings.smartDictionary
                 SharedModelSlot.SUMMARIZE -> strings.summaries
                 SharedModelSlot.RECAP -> strings.recaps
+                SharedModelSlot.CHAT -> strings.chat
             },
             selectedId = selectedId,
             options = allTextModels,
@@ -1017,6 +1029,7 @@ fun SharedAiSettingsScreen(
                         SharedModelSlot.DEFINE -> base.copy(defineModel = id)
                         SharedModelSlot.SUMMARIZE -> base.copy(summarizeModel = id)
                         SharedModelSlot.RECAP -> base.copy(recapModel = id)
+                        SharedModelSlot.CHAT -> base.copy(chatModel = id)
                     }
                 )
                 modelSlot = null
@@ -1068,6 +1081,7 @@ fun SharedAiSettingsScreen(
                                 SharedModelSlot.DEFINE -> updated.copy(defineModel = id)
                                 SharedModelSlot.SUMMARIZE -> updated.copy(summarizeModel = id)
                                 SharedModelSlot.RECAP -> updated.copy(recapModel = id)
+                                SharedModelSlot.CHAT -> updated.copy(chatModel = id)
                                 null -> updated
                             }
                         )
@@ -1097,7 +1111,7 @@ fun SharedAiSettingsScreen(
 }
 
 /** Which feature's model the picker is editing. */
-private enum class SharedModelSlot { ALL, DEFINE, SUMMARIZE, RECAP }
+private enum class SharedModelSlot { ALL, DEFINE, SUMMARIZE, RECAP, CHAT }
 
 private sealed interface SharedAddModelTarget {
     data class Text(val providerId: String) : SharedAddModelTarget

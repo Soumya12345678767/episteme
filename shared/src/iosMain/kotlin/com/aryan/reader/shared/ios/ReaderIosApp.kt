@@ -4769,6 +4769,8 @@ private fun ReaderIosApp(
                     },
                 )
                 ReaderAiFeature.RECAP -> readerAiAdapter.recap(input)
+                // Page chat lives on the PDF reader screen and is BYOK-only.
+                ReaderAiFeature.CHAT -> SummarizationResult(error = "AI chat is available from the PDF reader.")
             }
             val textResult = when (result) {
                 is AiDefinitionResult -> result.definition.orEmpty()

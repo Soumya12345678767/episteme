@@ -91,6 +91,8 @@ fun AiSettingsScreen(onBackClick: () -> Unit) {
             summariesDescription = stringResource(R.string.ai_settings_summaries_desc),
             recaps = stringResource(R.string.ai_settings_recaps),
             recapsDescription = stringResource(R.string.ai_settings_recaps_desc),
+            chat = stringResource(R.string.ai_settings_chat),
+            chatDescription = stringResource(R.string.ai_settings_chat_desc),
             cloudTts = stringResource(R.string.credits_cloud_tts_title),
             cloudTtsDescription = stringResource(R.string.ai_settings_cloud_tts_desc),
             modelLabel = stringResource(R.string.label_model),

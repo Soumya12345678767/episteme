@@ -10899,6 +10899,8 @@ private fun androidx.compose.foundation.layout.BoxWithConstraintsScope.PdfViewer
         val updateMaxSpeed = surfaceState.updateMaxSpeed
         val onToggleAutoScrollMode = surfaceState.onToggleAutoScrollMode
         val triggerAutoScrollTempPause = surfaceState.triggerAutoScrollTempPause
+        val aiChatVirtualPages by surfaceState.virtualPages
+        val aiChatDocument by surfaceState.pdfDocument
     val boxMaxWidthFloat = constraints.maxWidth.toFloat()
     val boxMaxHeightFloat = constraints.maxHeight.toFloat()
 
@@ -10972,6 +10974,22 @@ private fun androidx.compose.foundation.layout.BoxWithConstraintsScope.PdfViewer
             }
         )
     }
+
+    // Page-scoped AI chat: a compact sparkle button that only reads the page
+    // on screen, and only after the user taps it. It never opens a network
+    // connection by itself, and the request goes through the reader's own
+    // BYOK provider/model from AI settings.
+    val aiChatDisplayPage = currentPage
+    val aiChatPdfPageIndex = (aiChatVirtualPages.getOrNull(aiChatDisplayPage) as? VirtualPage.PdfPage)
+        ?.pdfIndex ?: aiChatDisplayPage
+    PdfPageAiChatOverlay(
+        context = context,
+        pageIndex = aiChatPdfPageIndex,
+        pageNumber = aiChatPdfPageIndex + 1,
+        document = aiChatDocument,
+        bottomBarVisible = showBottomBar,
+        modifier = Modifier.align(Alignment.BottomEnd),
+    )
 
     // Text formatting dock: always composed in TEXT edit mode so physical,
     // floating/split, or not-yet-open keyboards still get a toolbar. It drags

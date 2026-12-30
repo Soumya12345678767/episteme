@@ -68,7 +68,13 @@ data class ReaderCloudTtsVoice(
 enum class ReaderAiFeature(val displayName: String) {
     DEFINE("Smart dictionary"),
     SUMMARIZE("Summaries"),
-    RECAP("Recaps")
+    RECAP("Recaps"),
+
+    /**
+     * Ask-the-page chat: the reader's own key answers questions about the page
+     * currently on screen. Always BYOK — it never spends credits or the wallet.
+     */
+    CHAT("AI chat")
 }
 
 data class ReaderAiModelOption(
@@ -107,6 +113,7 @@ data class ReaderAiByokSettings(
     val defineModel: String = "",
     val summarizeModel: String = "",
     val recapModel: String = "",
+    val chatModel: String = "",
     val ttsModel: String = "",
     val hideReaderAiFeatures: Boolean = false,
     // Provider-specific: Gemini prebuilt voice name, or Fish alias/reference_id.
@@ -191,6 +198,7 @@ data class ReaderAiByokSettings(
             defineModel = keepTextModel(defineModel),
             summarizeModel = keepTextModel(summarizeModel),
             recapModel = keepTextModel(recapModel),
+            chatModel = keepTextModel(chatModel),
             ttsModel = keepTtsModel(ttsModel),
             ttsSpeakerId = normalizeReaderTtsSpeakerId(ttsSpeakerId),
             customProviders = cleanedProviders,
@@ -210,6 +218,7 @@ data class ReaderAiByokSettings(
                 ReaderAiFeature.DEFINE -> defineModel
                 ReaderAiFeature.SUMMARIZE -> summarizeModel
                 ReaderAiFeature.RECAP -> recapModel
+                ReaderAiFeature.CHAT -> chatModel
             }
         }
     }
@@ -400,6 +409,8 @@ fun readerAiFeatureRequiresCreditBalance(feature: ReaderAiFeature, isProUser: Bo
         ReaderAiFeature.DEFINE -> false
         ReaderAiFeature.SUMMARIZE -> !isProUser
         ReaderAiFeature.RECAP -> true
+        // Page chat is BYOK only: it never touches credits or the wallet.
+        ReaderAiFeature.CHAT -> false
     }
 
 fun readerAiFeatureRequiresCreditBalance(
@@ -1767,6 +1778,13 @@ object ReaderByokTextRequests {
                 temperature = 0.3,
                 maxTokens = 4096
             )
+
+            ReaderAiFeature.CHAT -> ReaderPrompt(
+                systemInstruction = PDF_PAGE_CHAT_SYSTEM_INSTRUCTION,
+                userPrompt = text.trim(),
+                temperature = 0.3,
+                maxTokens = 2048
+            )
         }
     }
 }
@@ -1777,6 +1795,46 @@ data class ReaderPrompt(
     val temperature: Double,
     val maxTokens: Int
 )
+
+/**
+ * System instruction for the page-scoped AI chat (the reader's own key answers
+ * questions about the page on screen). The model is told, in plain words, that
+ * the only context it has is that single page.
+ */
+const val PDF_PAGE_CHAT_SYSTEM_INSTRUCTION =
+    "You are a helpful reading assistant inside a document reader. The user is reading one PDF page. " +
+        "You are given the full text of that page and nothing else — you cannot see other pages, the rest " +
+        "of the document, or the internet. Answer the user's question about this page accurately, clearly " +
+        "and concisely. If the answer is not on this page, say so briefly instead of guessing. " +
+        "Use short paragraphs or bullet points when it helps. Do not add a preamble."
+
+/**
+ * Builds the user prompt for one page-chat turn: the page text, the previous
+ * turns, then the new question. Kept pure and in commonMain so Android and iOS
+ * send the same prompt.
+ */
+fun buildPdfPageChatPrompt(
+    pageNumber: Int,
+    pageText: String,
+    question: String,
+    history: List<Pair<String, String>> = emptyList(),
+    maxPageChars: Int = 12_000,
+): String = buildString {
+    append("PAGE TEXT (page ")
+    append(pageNumber)
+    append("):\n")
+    append(pageText.trim().take(maxPageChars))
+    append("\n\n")
+    if (history.isNotEmpty()) {
+        append("CONVERSATION SO FAR:\n")
+        history.forEach { (user, assistant) ->
+            append("User: ").append(user.trim()).append('\n')
+            append("Assistant: ").append(assistant.trim()).append("\n\n")
+        }
+    }
+    append("QUESTION: ")
+    append(question.trim())
+}
 
 object ReaderContextExtractor {
     fun currentPageText(session: ReaderSessionState, maxChars: Int = 6000): String {

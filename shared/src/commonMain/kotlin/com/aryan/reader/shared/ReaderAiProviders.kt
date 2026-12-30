@@ -359,6 +359,7 @@ fun ReaderAiByokSettings.withoutCustomProvider(providerId: String): ReaderAiByok
         defineModel = clear(defineModel),
         summarizeModel = clear(summarizeModel),
         recapModel = clear(recapModel),
+        chatModel = clear(chatModel),
         ttsModel = clear(ttsModel),
         ttsSpeakerId = if (ttsModel.startsWith("$providerId:")) DEFAULT_CLOUD_TTS_SPEAKER_ID else ttsSpeakerId,
         // Legacy keys live outside customProviders; dropping the row must drop

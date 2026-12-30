@@ -69,6 +69,7 @@ internal class DesktopAiByokStore(
                 defineModel = properties.getProperty("defineModel", ""),
                 summarizeModel = properties.getProperty("summarizeModel", ""),
                 recapModel = properties.getProperty("recapModel", ""),
+                chatModel = properties.getProperty("chatModel", ""),
                 ttsModel = properties.getProperty("ttsModel", ""),
                 hideReaderAiFeatures = properties.getProperty("hideReaderAiFeatures", "false").toBooleanStrictOrNull() ?: false,
                 ttsSpeakerId = properties.getProperty("ttsSpeakerId", DEFAULT_CLOUD_TTS_SPEAKER_ID),
@@ -121,6 +122,7 @@ internal class DesktopAiByokStore(
             setProperty("defineModel", sanitized.defineModel)
             setProperty("summarizeModel", sanitized.summarizeModel)
             setProperty("recapModel", sanitized.recapModel)
+            setProperty("chatModel", sanitized.chatModel)
             setProperty("ttsModel", sanitized.ttsModel)
             setProperty("hideReaderAiFeatures", sanitized.hideReaderAiFeatures.toString())
             setProperty("ttsSpeakerId", sanitized.ttsSpeakerId)
